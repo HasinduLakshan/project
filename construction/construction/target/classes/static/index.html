@@ -1,0 +1,3055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Construction Management System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-orange: #ff6b35;
+            --primary-dark: #1a1a1a;
+            --secondary-gray: #2d2d2d;
+            --accent-yellow: #ffa500;
+            --text-light: #ffffff;
+            --text-dark: #333333;
+            --construction-blue: #004e89;
+            --success-green: #28a745;
+            --danger-red: #dc3545;
+            --warning-yellow: #ffc107;
+            --border-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.15);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--primary-dark);
+            min-height: 100vh;
+            color: var(--text-light);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Construction-themed background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                    linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(45, 45, 45, 0.9) 100%),
+                    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,107,53,0.1)" stroke-width="1"/></pattern></defs><rect width="1200" height="800" fill="url(%23grid)"/></svg>');
+            background-size: cover, 40px 40px;
+            z-index: -1;
+        }
+
+        /* Construction crane decoration */
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: 0;
+            right: 5%;
+            width: 150px;
+            height: 300px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 200"><rect x="45" y="0" width="10" height="150" fill="rgba(255,107,53,0.3)"/><rect x="0" y="30" width="100" height="8" fill="rgba(255,107,53,0.3)"/><rect x="30" y="150" width="40" height="50" fill="rgba(255,107,53,0.2)"/></svg>');
+            background-size: contain;
+            background-repeat: no-repeat;
+            opacity: 0.5;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(45, 45, 45, 0.95);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 107, 53, 0.2);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            padding: 30px;
+            margin: 20px 0;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-orange), var(--accent-yellow));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px rgba(255, 107, 53, 0.2);
+            border-color: var(--primary-orange);
+        }
+
+        h1, h2, h3 {
+            color: var(--text-light);
+            margin-bottom: 20px;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary-orange), var(--accent-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 107, 53, 0.3);
+        }
+
+        .nav-bar {
+            background: rgba(45, 45, 45, 0.98);
+            backdrop-filter: blur(20px);
+            padding: 20px 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border: 2px solid rgba(255, 107, 53, 0.2);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-light);
+            padding: 12px 20px;
+            border-radius: 8px;
+            transition: var(--transition);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .nav-links a::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--primary-orange);
+            transform: translateX(-50%);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::before,
+        .nav-links a.active::before {
+            width: 80%;
+        }
+
+        .nav-links a.active,
+        .nav-links a:hover {
+            color: var(--primary-orange);
+            background: rgba(255, 107, 53, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            min-width: 120px;
+            font-size: 0.9rem;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-orange), var(--accent-yellow));
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success-green);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger-red);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning-yellow);
+            color: var(--text-dark);
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            min-width: auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid rgba(255, 107, 53, 0.3);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background: rgba(45, 45, 45, 0.8);
+            color: var(--text-light);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-orange);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(45, 45, 45, 0.95);
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 107, 53, 0.2);
+            color: var(--text-light);
+        }
+
+        .data-table th {
+            background: rgba(255, 107, 53, 0.2);
+            color: var(--text-light);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+
+        .data-table tr:hover {
+            background: rgba(255, 107, 53, 0.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: var(--secondary-gray);
+            margin: 3% auto;
+            padding: 0;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(255, 107, 53, 0.3);
+            animation: modalSlideIn 0.3s ease-out;
+            border: 2px solid rgba(255, 107, 53, 0.3);
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-orange), var(--accent-yellow));
+            color: white;
+            padding: 24px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+        }
+
+        .modal-header .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            background: none;
+            border: none;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: var(--transition);
+        }
+
+        .modal-header .close:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .modal-body {
+            padding: 30px;
+            background: var(--secondary-gray);
+            color: var(--text-light);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(45, 45, 45, 0.95);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            border: 2px solid rgba(255, 107, 53, 0.2);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-orange), var(--accent-yellow));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-orange);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--primary-orange), var(--accent-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.875rem;
+            letter-spacing: 0.05em;
+        }
+
+        .loading {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .loading-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 107, 53, 0.2);
+            border-top: 4px solid var(--primary-orange);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert-container {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 3000;
+            max-width: 400px;
+        }
+
+        .alert {
+            padding: 16px 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            color: white;
+            box-shadow: var(--shadow-md);
+            animation: alertSlideIn 0.3s ease-out, alertFadeOut 0.5s 4.5s forwards;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid;
+        }
+
+        .alert.success {
+            background: var(--success-green);
+            border-left-color: #1e7e34;
+        }
+        .alert.danger {
+            background: var(--danger-red);
+            border-left-color: #bd2130;
+        }
+        .alert.warning {
+            background: var(--warning-yellow);
+            color: var(--text-dark);
+            border-left-color: #d39e00;
+        }
+
+        @keyframes alertSlideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes alertFadeOut {
+            to {
+                opacity: 0;
+                transform: translateX(400px);
+            }
+        }
+
+        .price-display {
+            background: linear-gradient(135deg, var(--construction-blue), var(--primary-orange));
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .badge-primary { background: var(--primary-orange); color: white; }
+        .badge-success { background: var(--success-green); color: white; }
+        .badge-danger { background: var(--danger-red); color: white; }
+        .badge-secondary { background: #6c757d; color: white; }
+        .badge-warning { background: var(--warning-yellow); color: var(--text-dark); }
+
+        .d-flex { display: flex; }
+        .gap-2 { gap: 10px; }
+        .justify-content-end { justify-content: flex-end; }
+        .justify-content-center { justify-content: center; }
+        .text-center { text-align: center; }
+        .mb-20 { margin-bottom: 20px; }
+        .mt-20 { margin-top: 20px; }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .user-tab,
+        .admin-tab {
+            display: none;
+        }
+
+        .user-tab.active,
+        .admin-tab.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .admin-header {
+            background: rgba(45, 45, 45, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 25px 30px;
+            border-radius: var(--border-radius);
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid rgba(255, 107, 53, 0.2);
+            box-shadow: var(--shadow-md);
+        }
+
+        .welcome-section {
+            text-align: center;
+            padding: 50px 0;
+        }
+
+        .welcome-section h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 30px rgba(255, 107, 53, 0.5);
+        }
+
+        .welcome-section p {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .package-card {
+            border: 2px solid rgba(255, 107, 53, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 10px 0;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            background: rgba(45, 45, 45, 0.8);
+        }
+
+        .package-card:hover {
+            border-color: var(--primary-orange);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+        }
+
+        .package-card.selected {
+            border-color: var(--primary-orange);
+            background: rgba(255, 107, 53, 0.1);
+        }
+
+        .proceed-payment {
+            background: var(--success-green);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .proceed-payment:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Report table styling */
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: rgba(45, 45, 45, 0.95);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+        .report-table th {
+            background: linear-gradient(135deg, var(--primary-orange), var(--accent-yellow));
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+        }
+
+        .report-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(255, 107, 53, 0.2);
+            color: var(--text-light);
+        }
+
+        .report-table tr:hover {
+            background: rgba(255, 107, 53, 0.1);
+        }
+
+        .report-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Field selector styling */
+        .field-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+            padding: 20px;
+            background: rgba(45, 45, 45, 0.5);
+            border-radius: 8px;
+            border: 2px solid rgba(255, 107, 53, 0.2);
+        }
+
+        .field-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(45, 45, 45, 0.8);
+            border-radius: 6px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .field-checkbox:hover {
+            background: rgba(255, 107, 53, 0.1);
+            border-color: var(--primary-orange);
+        }
+
+        .field-checkbox input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--primary-orange);
+        }
+
+        .field-checkbox label {
+            margin: 0;
+            font-weight: normal;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .nav-bar {
+                flex-direction: column;
+                gap: 20px;
+                padding: 20px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .welcome-section h1 {
+                font-size: 2rem;
+            }
+
+            body::after {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="app">
+        <!-- AUTH VIEW -->
+        <div id="authView" class="card tab-content active">
+            <div class="welcome-section">
+                <h1><i class="fas fa-hard-hat"></i> Construction Management System</h1>
+                <p>Professional construction project management platform. Plan projects, calculate costs, select packages, and track progress with admin verification.</p>
+                <div class="auth-buttons">
+                    <button class="btn btn-primary" onclick="showModal('loginModal')">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                    <button class="btn btn-success" onclick="showModal('registerModal')">
+                        <i class="fas fa-user-plus"></i> Register
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- USER PANEL -->
+        <div id="userPanel" class="tab-content">
+            <div class="nav-bar">
+                <div class="nav-links">
+                    <a class="active" onclick="showPanel('userProfile', 'user')">
+                        <i class="fas fa-user"></i> Profile
+                    </a>
+                    <a onclick="showPanel('projectBrowsing', 'user')">
+                        <i class="fas fa-search"></i> Browse Projects
+                    </a>
+                    <a onclick="showPanel('packageSelection', 'user')">
+                        <i class="fas fa-calculator"></i> Package Selection
+                    </a>
+                    <a onclick="showPanel('userSelections', 'user')">
+                        <i class="fas fa-clipboard-list"></i> My Selections
+                    </a>
+                    <a onclick="showPanel('userReports', 'user')">
+                        <i class="fas fa-file-alt"></i> My Reports
+                    </a>
+                </div>
+                <button class="btn btn-danger" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+
+            <div id="userProfile" class="card user-tab active">
+                <h3><i class="fas fa-user-circle"></i> User Profile</h3>
+                <div id="userProfileDetails">
+                    <div class="loading-content">
+                        <div class="spinner"></div>
+                        <p>Loading profile...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="projectBrowsing" class="card user-tab">
+                <h3><i class="fas fa-search"></i> Browse Projects</h3>
+                <div id="projectTypesGrid">
+                    <div class="loading-content">
+                        <div class="spinner"></div>
+                        <p>Loading project types...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="packageSelection" class="card user-tab">
+                <h3><i class="fas fa-calculator"></i> Package Selection & Price Calculator</h3>
+                <form id="userSelectionForm" onsubmit="handleUserSelection(event)">
+                    <div class="form-group">
+                        <label for="projectType"><i class="fas fa-building"></i> Project Type</label>
+                        <select id="projectType" name="projectTypeId" required onchange="loadPackagesForCalculator()">
+                            <option value="">-- Select Project Type --</option>
+                        </select>
+                    </div>
+                    <div id="packageSelectionArea" style="display: none;">
+                        <div class="form-group">
+                            <label><i class="fas fa-box"></i> Available Packages</label>
+                            <div id="packageOptions"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="landSize"><i class="fas fa-ruler"></i> Land Size (Square Feet)</label>
+                            <input type="number" id="landSize" name="landSize" min="1" step="0.01" required oninput="updatePrice()">
+                            <div id="landSizeHelper" class="text-secondary" style="font-size: 0.875rem; margin-top: 5px; color: rgba(255, 255, 255, 0.7);"></div>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-money-bill-wave"></i> Calculated Price</label>
+                            <div id="calculatedPrice" class="price-display">LKR 0.00</div>
+                            <div id="priceBreakdown" style="font-size: 0.9rem; color: rgba(255, 255, 255, 0.7); margin-top: 10px;"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="userNotice"><i class="fas fa-comment"></i> Special Requirements/Notice</label>
+                            <textarea id="userNotice" name="userNotice" rows="4" placeholder="Describe any special requirements, customizations, or additional notes for the admin team..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check-circle"></i> Submit Selection for Admin Review
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="userSelections" class="card user-tab">
+                <h3><i class="fas fa-clipboard-list"></i> My Selections</h3>
+                <div id="userSelectionsContent">
+                    <div class="loading-content">
+                        <div class="spinner"></div>
+                        <p>Loading selections...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="userReports" class="card user-tab">
+                <h3><i class="fas fa-file-alt"></i> My Reports</h3>
+                <div class="d-flex justify-content-end mb-20">
+                    <button class="btn btn-primary" onclick="generateUserReport()">
+                        <i class="fas fa-plus"></i> Generate New Report
+                    </button>
+                </div>
+                <div id="userReportsContent">
+                    <div class="loading-content">
+                        <div class="spinner"></div>
+                        <p>Loading reports...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN PANEL -->
+        <div id="adminPanel" class="tab-content">
+            <div class="nav-bar">
+                <div class="nav-links">
+                    <a class="active" onclick="showPanel('adminDashboard', 'admin')">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                    <a onclick="showPanel('adminSelections', 'admin')">
+                        <i class="fas fa-clipboard-list"></i> User Selections
+                    </a>
+                    <a onclick="showPanel('adminUsers', 'admin')">
+                        <i class="fas fa-users"></i> Users Management
+                    </a>
+                    <a onclick="showPanel('adminProjectTypes', 'admin')">
+                        <i class="fas fa-building"></i> Project Types
+                    </a>
+                    <a onclick="showPanel('adminPackages', 'admin')">
+                        <i class="fas fa-box"></i> Packages Management
+                    </a>
+                    <a onclick="showPanel('adminReports', 'admin')">
+                        <i class="fas fa-chart-bar"></i> Reports
+                    </a>
+                </div>
+                <button class="btn btn-danger" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+
+            <div id="adminDashboard" class="card admin-tab active">
+                <h3><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h3>
+                <div id="dashboardStats">
+                    <div class="loading-content">
+                        <div class="spinner"></div>
+                        <p>Loading dashboard...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adminSelections" class="card admin-tab">
+                <h3><i class="fas fa-clipboard-list"></i> User Selections Management</h3>
+                <div class="d-flex justify-content-end mb-20">
+                    <button class="btn btn-primary" onclick="loadAllSelections()">
+                        <i class="fas fa-list"></i> View All Selections
+                    </button>
+                </div>
+                <div id="adminSelectionsContent">
+                    <div class="loading-content">
+                        <div class="spinner"></div>
+                        <p>Loading selections...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adminUsers" class="card admin-tab">
+                <h3><i class="fas fa-users"></i> Users Management</h3>
+                <div id="adminUsersContent">
+                    <div class="loading-content">
+                        <div class="spinner"></div>
+                        <p>Loading users...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adminProjectTypes" class="card admin-tab">
+                <div class="admin-header">
+                    <h3><i class="fas fa-building"></i> Project Types Management</h3>
+                    <button class="btn btn-success" onclick="showModal('createProjectTypeModal')">
+                        <i class="fas fa-plus"></i> Create Project Type
+                    </button>
+                </div>
+                <div id="adminProjectTypesContent">
+                    <div class="loading-content">
+                        <div class="spinner"></div>
+                        <p>Loading project types...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adminPackages" class="card admin-tab">
+                <div class="admin-header">
+                    <h3><i class="fas fa-box"></i> Packages Management</h3>
+                    <button class="btn btn-success" onclick="showModal('createPackageModal')">
+                        <i class="fas fa-plus"></i> Create New Package
+                    </button>
+                </div>
+                <div id="adminPackagesContent">
+                    <div class="loading-content">
+                        <div class="spinner"></div>
+                        <p>Loading packages...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adminReports" class="card admin-tab">
+                <h3><i class="fas fa-chart-bar"></i> Reports Management</h3>
+                <div class="d-flex justify-content-end mb-20">
+                    <button class="btn btn-primary" onclick="showModal('createReportModal')">
+                        <i class="fas fa-plus"></i> Generate User Report
+                    </button>
+                </div>
+                <div id="adminReportsContent">
+                    <div class="loading-content">
+                        <div class="spinner"></div>
+                        <p>Loading reports...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div id="loginModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-sign-in-alt"></i> Login to Your Account</h3>
+            <button class="close" onclick="closeModal('loginModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="loginUsername"><i class="fas fa-user"></i> Username or Email</label>
+                    <input type="text" id="loginUsername" name="username" required placeholder="Enter your username or email address">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="loginPassword" name="password" required placeholder="Enter your password">
+                </div>
+                <div class="form-group text-center">
+                    <small style="color: rgba(255, 255, 255, 0.7);">
+                        <strong>Admin Login:</strong> Username: admin, Password: admin123
+                    </small>
+                </div>
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div id="registerModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-plus"></i> Create New Account</h3>
+            <button class="close" onclick="closeModal('registerModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="regUsername"><i class="fas fa-user"></i> Username *</label>
+                    <input type="text" id="regUsername" name="username" required placeholder="Choose a unique username">
+                </div>
+                <div class="form-group">
+                    <label for="regEmail"><i class="fas fa-envelope"></i> Email Address *</label>
+                    <input type="email" id="regEmail" name="email" required placeholder="Enter your email address">
+                </div>
+                <div class="form-group">
+                    <label for="regPassword"><i class="fas fa-lock"></i> Password *</label>
+                    <input type="password" id="regPassword" name="password" required placeholder="Create a secure password">
+                </div>
+                <div class="form-group">
+                    <label for="regFullName"><i class="fas fa-id-card"></i> Full Name *</label>
+                    <input type="text" id="regFullName" name="fullName" required placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label for="regPhone"><i class="fas fa-phone"></i> Phone Number</label>
+                    <input type="text" id="regPhone" name="phone" placeholder="Enter your phone number">
+                </div>
+                <div class="form-group">
+                    <label for="regAddress"><i class="fas fa-map-marker-alt"></i> Address</label>
+                    <textarea id="regAddress" name="address" rows="2" placeholder="Enter your address"></textarea>
+                </div>
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-user-plus"></i> Register
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- CREATE PROJECT TYPE MODAL -->
+<div id="createProjectTypeModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-building"></i> Create New Project Type</h3>
+            <button class="close" onclick="closeModal('createProjectTypeModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="createProjectTypeForm" onsubmit="handleProjectTypeCreation(event)">
+                <div class="form-group">
+                    <label for="projectTypeName"><i class="fas fa-tag"></i> Project Type Name *</label>
+                    <input type="text" id="projectTypeName" name="typeName" required placeholder="e.g., House, Swimming Pool, Multi-story Building">
+                </div>
+                <div class="form-group">
+                    <label for="projectTypeDescription"><i class="fas fa-align-left"></i> Description</label>
+                    <textarea id="projectTypeDescription" name="description" rows="3" placeholder="Describe this project type..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="projectTypeBasePrice"><i class="fas fa-dollar-sign"></i> Base Price (LKR) *</label>
+                    <input type="number" id="projectTypeBasePrice" name="basePrice" step="0.01" min="0" required placeholder="Base price for this project type">
+                </div>
+                <div class="d-flex gap-2 justify-content-end">
+                    <button type="button" class="btn btn-danger" onclick="closeModal('createProjectTypeModal')">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Create Project Type
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- CREATE PACKAGE MODAL -->
+<div id="createPackageModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-box-open"></i> Create New Package</h3>
+            <button class="close" onclick="closeModal('createPackageModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="createPackageForm" onsubmit="handlePackageCreation(event)">
+                <div class="form-group">
+                    <label for="packageProjectTypeId"><i class="fas fa-building"></i> Project Type *</label>
+                    <select id="packageProjectTypeId" name="projectTypeId" required>
+                        <option value="">-- Select Project Type --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="packageName"><i class="fas fa-tag"></i> Package Name *</label>
+                    <input type="text" id="packageName" name="packageName" required placeholder="Enter package name">
+                </div>
+                <div class="form-group">
+                    <label for="packageDescription"><i class="fas fa-align-left"></i> Description</label>
+                    <textarea id="packageDescription" name="description" rows="3" placeholder="Package description and features..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="minLandSize"><i class="fas fa-ruler-horizontal"></i> Minimum Land Size (Sqft) *</label>
+                    <input type="number" id="minLandSize" name="minLandSize" step="0.01" min="0.01" required placeholder="Minimum land size required">
+                </div>
+                <div class="form-group">
+                    <label for="maxLandSize"><i class="fas fa-ruler-horizontal"></i> Maximum Land Size (Sqft) *</label>
+                    <input type="number" id="maxLandSize" name="maxLandSize" step="0.01" min="0.01" required placeholder="Maximum land size supported">
+                </div>
+                <div class="form-group">
+                    <label for="timelineDays"><i class="fas fa-calendar-alt"></i> Construction Timeline (Days) *</label>
+                    <input type="number" id="timelineDays" name="timelineDays" min="1" required placeholder="Project completion timeline">
+                </div>
+                <div class="form-group">
+                    <label for="basePrice"><i class="fas fa-dollar-sign"></i> Base Price (LKR) *</label>
+                    <input type="number" id="basePrice" name="basePrice" step="0.01" min="0" required placeholder="Base price for this package">
+                </div>
+                <div class="form-group">
+                    <label for="pricePerSqft"><i class="fas fa-calculator"></i> Price Per Square Foot (LKR) *</label>
+                    <input type="number" id="pricePerSqft" name="pricePerSqft" step="0.01" min="0" required placeholder="Additional price per square foot">
+                </div>
+                <div class="d-flex gap-2 justify-content-end">
+                    <button type="button" class="btn btn-danger" onclick="closeModal('createPackageModal')">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Create Package
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- CREATE REPORT MODAL -->
+<div id="createReportModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-chart-line"></i> Generate Custom Report</h3>
+            <button class="close" onclick="closeModal('createReportModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="createReportForm" onsubmit="handleCreateReport(event)">
+                <div class="form-group">
+                    <label for="reportUserId"><i class="fas fa-user"></i> Target User</label>
+                    <select id="reportUserId" name="userId">
+                        <option value="">-- Select User (Leave empty for system report) --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="reportName"><i class="fas fa-file-signature"></i> Report Name *</label>
+                    <input type="text" id="reportName" name="reportName" required value="Custom User Report">
+                </div>
+                <div class="form-group">
+                    <label for="reportType"><i class="fas fa-list"></i> Report Type *</label>
+                    <select id="reportType" name="reportType" required>
+                        <option value="USER_SELECTIONS">User Selections Report</option>
+                        <option value="USER_PROFILE">User Profile Report</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-check-square"></i> Select Fields to Include:</label>
+                    <div class="field-selector">
+                        <div class="field-checkbox">
+                            <input type="checkbox" name="reportField" value="projectType" checked id="field_projectType">
+                            <label for="field_projectType">Project Type</label>
+                        </div>
+                        <div class="field-checkbox">
+                            <input type="checkbox" name="reportField" value="packageName" checked id="field_packageName">
+                            <label for="field_packageName">Package Name</label>
+                        </div>
+                        <div class="field-checkbox">
+                            <input type="checkbox" name="reportField" value="landSize" id="field_landSize">
+                            <label for="field_landSize">Land Size</label>
+                        </div>
+                        <div class="field-checkbox">
+                            <input type="checkbox" name="reportField" value="calculatedPrice" checked id="field_calculatedPrice">
+                            <label for="field_calculatedPrice">Calculated Price</label>
+                        </div>
+                        <div class="field-checkbox">
+                            <input type="checkbox" name="reportField" value="status" id="field_status">
+                            <label for="field_status">Status</label>
+                        </div>
+                        <div class="field-checkbox">
+                            <input type="checkbox" name="reportField" value="adminVerified" checked id="field_adminVerified">
+                            <label for="field_adminVerified">Admin Verified</label>
+                        </div>
+                        <div class="field-checkbox">
+                            <input type="checkbox" name="reportField" value="createdAt" id="field_createdAt">
+                            <label for="field_createdAt">Created Date</label>
+                        </div>
+                        <div class="field-checkbox">
+                            <input type="checkbox" name="reportField" value="userNotice" id="field_userNotice">
+                            <label for="field_userNotice">User Notice</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 justify-content-end">
+                    <button type="button" class="btn btn-danger" onclick="closeModal('createReportModal')">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-chart-line"></i> Generate Report
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- REPORT VIEWER MODAL -->
+<div id="reportViewerModal" class="modal">
+    <div class="modal-content" style="max-width: 1200px;">
+        <div class="modal-header">
+            <h3 id="reportViewerTitle"><i class="fas fa-chart-line"></i> Report Details</h3>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary btn-small" onclick="downloadReport()">
+                    <i class="fas fa-download"></i> Download
+                </button>
+                <button class="close" onclick="closeModal('reportViewerModal')">&times;</button>
+            </div>
+        </div>
+        <div class="modal-body">
+            <div id="reportViewerContent"></div>
+        </div>
+    </div>
+</div>
+
+<!-- PACKAGE DETAILS MODAL -->
+<div id="packageDetailsModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="packageDetailsTitle"><i class="fas fa-box"></i> Package Details</h3>
+            <button class="close" onclick="closeModal('packageDetailsModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="packageDetailsContent"></div>
+        </div>
+    </div>
+</div>
+
+<!-- SELECTION DETAILS MODAL -->
+<div id="selectionDetailsModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="selectionDetailsTitle"><i class="fas fa-clipboard-list"></i> Selection Details</h3>
+            <button class="close" onclick="closeModal('selectionDetailsModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="selectionDetailsContent"></div>
+        </div>
+    </div>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div id="loading" class="loading">
+    <div class="loading-content">
+        <div class="spinner"></div>
+        <p style="color: var(--text-light);">Processing your request...</p>
+    </div>
+</div>
+
+<!-- ALERT CONTAINER -->
+<div id="alertContainer" class="alert-container"></div>
+
+<script>
+    // ************************************
+    // GLOBAL STATE & UTILITIES
+    // ************************************
+    let currentUser = null;
+    let currentRole = null;
+    let selectedPackageData = null;
+    const API_BASE_URL = '/api';
+
+    function showLoading(show) {
+        document.getElementById('loading').style.display = show ? 'block' : 'none';
+    }
+
+    function showAlert(message, type) {
+        const container = document.getElementById('alertContainer');
+        const alert = document.createElement('div');
+        alert.className = `alert ${type}`;
+
+        const icon = type === 'success' ? 'check-circle' :
+            type === 'danger' ? 'exclamation-triangle' :
+                type === 'warning' ? 'exclamation-circle' : 'info-circle';
+
+        alert.innerHTML = `<i class="fas fa-${icon}</i> ${message}`;
+        container.appendChild(alert);
+
+        setTimeout(() => {
+            if (alert.parentNode) {
+                alert.remove();
+            }
+        }, 5000);
+    }
+
+    function showModal(id) {
+        if (id === 'createPackageModal') {
+            loadProjectTypesForPackageModal();
+        } else if (id === 'createReportModal') {
+            loadUsersForReportModal();
+        }
+        document.getElementById(id).style.display = 'block';
+        document.addEventListener('keydown', handleEscapeKey);
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+        document.removeEventListener('keydown', handleEscapeKey);
+    }
+
+    function handleEscapeKey(event) {
+        if (event.key === 'Escape') {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (modal.style.display === 'block') {
+                    modal.style.display = 'none';
+                }
+            });
+            document.removeEventListener('keydown', handleEscapeKey);
+        }
+    }
+
+    // Enhanced API Helper
+    async function apiCall(endpoint, method = 'GET', data = null) {
+        const token = localStorage.getItem('accessToken');
+        const headers = {
+            'Content-Type': 'application/json',
+        };
+
+        if (token && token.trim() !== '' && token !== 'null' && token !== 'undefined') {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+
+        const config = {
+            method: method,
+            headers: headers,
+        };
+
+        if (data && (method === 'POST' || method === 'PUT')) {
+            config.body = JSON.stringify(data);
+        }
+
+        try {
+            const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+
+            if (response.status === 401 || response.status === 403) {
+                if (token && token.trim() !== '' && token !== 'null') {
+                    localStorage.clear();
+                    currentUser = null;
+                    currentRole = null;
+                    showAlert('Session expired. Please log in again.', 'warning');
+                    setTimeout(() => {
+                        document.getElementById('authView').classList.add('active');
+                        document.getElementById('userPanel').classList.remove('active');
+                        document.getElementById('adminPanel').classList.remove('active');
+                    }, 1000);
+                }
+                throw new Error('Authentication required');
+            }
+
+            if (!response.ok) {
+                let errorBody;
+                try {
+                    errorBody = await response.json();
+                } catch {
+                    errorBody = { message: response.statusText };
+                }
+                throw new Error(errorBody.message || `HTTP ${response.status}: ${response.statusText}`);
+            }
+
+            if (response.status === 204) {
+                return null;
+            }
+
+            return response.json();
+        } catch (error) {
+            console.error('API Call Error:', error);
+            throw error;
+        }
+    }
+
+    // ************************************
+    // AUTHENTICATION & INITIALIZATION
+    // ************************************
+    function checkAuthAndLoad() {
+        const token = localStorage.getItem('accessToken');
+        const role = localStorage.getItem('role');
+        const userId = localStorage.getItem('userId');
+
+        if (token && token.trim() !== '' && token !== 'null' && token !== 'undefined' &&
+            role && role.trim() !== '' && role !== 'null' && role !== 'undefined' &&
+            userId && userId.trim() !== '' && userId !== 'null' && userId !== 'undefined') {
+
+            currentUser = { userId: parseInt(userId), role: role };
+            currentRole = role;
+
+            document.getElementById('authView').classList.remove('active');
+
+            if (role === 'ADMIN' || role === 'ROLE_ADMIN') {
+                document.getElementById('adminPanel').classList.add('active');
+                document.getElementById('userPanel').classList.remove('active');
+                loadAdminDashboard();
+            } else {
+                document.getElementById('userPanel').classList.add('active');
+                document.getElementById('adminPanel').classList.remove('active');
+                loadUserProfile();
+                loadProjectTypesForCalculator();
+            }
+        } else {
+            localStorage.clear();
+            currentUser = null;
+            currentRole = null;
+            document.getElementById('authView').classList.add('active');
+            document.getElementById('userPanel').classList.remove('active');
+            document.getElementById('adminPanel').classList.remove('active');
+        }
+    }
+
+    function handleLogin(event) {
+        event.preventDefault();
+        showLoading(true);
+
+        const form = document.getElementById('loginForm');
+        const username = form.username.value.trim();
+        const password = form.password.value;
+
+        if (!username || !password) {
+            showAlert('Please fill in all fields.', 'warning');
+            showLoading(false);
+            return;
+        }
+
+        const loginData = { username: username, password: password };
+
+        fetch(`${API_BASE_URL}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(loginData),
+        })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => {
+                        throw new Error(err.message || 'Login failed');
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                const token = data.token || data.accessToken || data.jwt;
+                const role = data.role;
+                const userId = data.id || data.userId;
+                const username = data.username;
+
+                if (token) localStorage.setItem('accessToken', token);
+                if (role) localStorage.setItem('role', role);
+                if (userId) localStorage.setItem('userId', userId);
+                if (username) localStorage.setItem('username', username);
+
+                closeModal('loginModal');
+                form.reset();
+                showAlert(`Welcome back, ${username || 'User'}!`, 'success');
+
+                setTimeout(() => {
+                    checkAuthAndLoad();
+                }, 500);
+            })
+            .catch(error => {
+                showAlert(`Login failed: ${error.message}`, 'danger');
+            })
+            .finally(() => {
+                showLoading(false);
+            });
+    }
+
+    function handleRegister(event) {
+        event.preventDefault();
+        showLoading(true);
+
+        const form = document.getElementById('registerForm');
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+
+        if (!data.username || !data.email || !data.password || !data.fullName) {
+            showAlert('Please fill in all required fields.', 'warning');
+            showLoading(false);
+            return;
+        }
+
+        fetch(`${API_BASE_URL}/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+        })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => {
+                        throw new Error(err.message || 'Registration failed');
+                    });
+                }
+                return response.json();
+            })
+            .then(() => {
+                closeModal('registerModal');
+                form.reset();
+                showAlert('Registration successful! Please log in with your credentials.', 'success');
+                setTimeout(() => showModal('loginModal'), 1000);
+            })
+            .catch(error => {
+                showAlert(`Registration failed: ${error.message}`, 'danger');
+            })
+            .finally(() => {
+                showLoading(false);
+            });
+    }
+
+    function logout() {
+        localStorage.clear();
+        currentUser = null;
+        currentRole = null;
+        showAlert('You have been logged out successfully.', 'success');
+        setTimeout(() => window.location.reload(), 1000);
+    }
+
+    function showPanel(panelId, role) {
+        document.querySelectorAll(`.${role}-tab, .nav-links a`).forEach(el => el.classList.remove('active'));
+
+        document.getElementById(panelId).classList.add('active');
+        const navLink = document.querySelector(`.nav-links a[onclick*="${panelId}"]`);
+        if (navLink) navLink.classList.add('active');
+
+        switch(panelId) {
+            case 'userProfile':
+                loadUserProfile();
+                break;
+            case 'projectBrowsing':
+                loadProjectBrowsing();
+                break;
+            case 'packageSelection':
+                loadProjectTypesForCalculator();
+                break;
+            case 'userSelections':
+                loadUserSelections();
+                break;
+            case 'userReports':
+                loadUserReports();
+                break;
+            case 'adminDashboard':
+                loadAdminDashboard();
+                break;
+            case 'adminSelections':
+                loadAdminSelections();
+                break;
+            case 'adminUsers':
+                loadAdminUsers();
+                break;
+            case 'adminProjectTypes':
+                loadAdminProjectTypes();
+                break;
+            case 'adminPackages':
+                loadAdminPackages();
+                break;
+            case 'adminReports':
+                loadAdminReports();
+                break;
+        }
+    }
+
+    // ************************************
+    // USER PANEL FUNCTIONS
+    // ************************************
+    async function loadUserProfile() {
+        showLoading(true);
+        try {
+            const user = await apiCall('/user/profile');
+            document.getElementById('userProfileDetails').innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-user"></i></div>
+                        <div class="stat-number">${user.username}</div>
+                        <div class="stat-label">Username</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-envelope"></i></div>
+                        <div class="stat-number" style="font-size: 1.2rem;">${user.email}</div>
+                        <div class="stat-label">Email Address</div>
+                    </div>
+                </div>
+                <div style="margin-top: 30px;">
+                    <h4 style="color: var(--text-light);"><i class="fas fa-info-circle"></i> Personal Information</h4>
+                    <div style="background: rgba(45, 45, 45, 0.5); padding: 20px; border-radius: 12px; margin-top: 15px; border: 2px solid rgba(255, 107, 53, 0.2);">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <p style="color: var(--text-light);"><strong><i class="fas fa-id-card"></i> Full Name:</strong> ${user.fullName || 'Not provided'}</p>
+                            <p style="color: var(--text-light);"><strong><i class="fas fa-phone"></i> Phone:</strong> ${user.phone || 'Not provided'}</p>
+                            <p style="color: var(--text-light);"><strong><i class="fas fa-map-marker-alt"></i> Address:</strong> ${user.address || 'Not provided'}</p>
+                            <p style="color: var(--text-light);"><strong><i class="fas fa-user-tag"></i> Role:</strong> <span style="color: var(--primary-orange); font-weight: bold;">${user.role}</span></p>
+                            <p style="color: var(--text-light);"><strong><i class="fas fa-calendar-alt"></i> Member Since:</strong> ${user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'Unknown'}</p>
+                            <p style="color: var(--text-light);"><strong><i class="fas fa-check-circle"></i> Account Status:</strong> <span style="color: var(--success-green); font-weight: bold;">${user.isActive ? 'Active' : 'Inactive'}</span></p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } catch (error) {
+            document.getElementById('userProfileDetails').innerHTML = `<p style="color: var(--danger-red);"><i class="fas fa-exclamation-triangle"></i> Failed to load profile: ${error.message}</p>`;
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function loadProjectBrowsing() {
+        showLoading(true);
+        try {
+            const projectTypes = await apiCall('/projects/types');
+            let html = '';
+
+            if (projectTypes.length === 0) {
+                html = `
+                    <div class="text-center" style="padding: 40px;">
+                        <i class="fas fa-building" style="font-size: 4rem; color: rgba(255, 107, 53, 0.3); margin-bottom: 20px;"></i>
+                        <h4 style="color: var(--text-light);">No Project Types Available</h4>
+                        <p style="color: rgba(255, 255, 255, 0.7);">No project types have been created yet.</p>
+                    </div>
+                `;
+            } else {
+                html = `
+                    <div class="stats-grid">
+                        ${projectTypes.map(type => `
+                            <div class="stat-card" onclick="viewProjectTypeDetails(${type.projectTypeId})" style="cursor: pointer;">
+                                <div class="stat-icon"><i class="fas fa-building"></i></div>
+                                <div class="stat-number" style="font-size: 1.5rem;">${type.typeName}</div>
+                                <div class="stat-label">Base Price: LKR ${type.basePrice ? type.basePrice.toLocaleString() : 'N/A'}</div>
+                                <p style="margin-top: 10px; color: rgba(255, 255, 255, 0.7); font-size: 0.9rem;">${type.description || 'No description available'}</p>
+                                <button class="btn btn-primary btn-small" style="margin-top: 15px;">
+                                    <i class="fas fa-eye"></i> View Packages
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            document.getElementById('projectTypesGrid').innerHTML = html;
+        } catch (error) {
+            document.getElementById('projectTypesGrid').innerHTML = `<p style="color: var(--danger-red);"><i class="fas fa-exclamation-triangle"></i> Failed to load project types: ${error.message}</p>`;
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function viewProjectTypeDetails(projectTypeId) {
+        showLoading(true);
+        try {
+            const [projectType, packages] = await Promise.all([
+                apiCall(`/projects/types/${projectTypeId}`),
+                apiCall(`/projects/types/${projectTypeId}/packages`)
+            ]);
+
+            let content = `
+                <div class="mb-20">
+                    <h4 style="color: var(--text-light);"><i class="fas fa-building"></i> ${projectType.typeName}</h4>
+                    <p style="color: rgba(255, 255, 255, 0.8);"><strong>Description:</strong> ${projectType.description || 'No description available'}</p>
+                    <p style="color: rgba(255, 255, 255, 0.8);"><strong>Base Price:</strong> LKR ${projectType.basePrice ? projectType.basePrice.toLocaleString() : 'N/A'}</p>
+                </div>
+                <h4 style="color: var(--text-light);"><i class="fas fa-box"></i> Available Packages</h4>
+            `;
+
+            if (packages.length === 0) {
+                content += `<p style="color: rgba(255, 255, 255, 0.7); text-align: center; padding: 20px;">No packages available for this project type.</p>`;
+            } else {
+                content += `
+                    <div style="display: grid; gap: 15px; margin-top: 15px;">
+                        ${packages.map(pkg => `
+                            <div class="package-card">
+                                <h5 style="color: var(--text-light);"><i class="fas fa-box"></i> ${pkg.packageName}</h5>
+                                <p style="color: rgba(255, 255, 255, 0.8);"><strong>Description:</strong> ${pkg.description || 'No description'}</p>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; color: rgba(255, 255, 255, 0.8);">
+                                    <p><strong>Land Size Range:</strong> ${pkg.minLandSize} - ${pkg.maxLandSize} sqft</p>
+                                    <p><strong>Timeline:</strong> ${pkg.timelineDays} days</p>
+                                    <p><strong>Base Price:</strong> LKR ${pkg.basePrice.toLocaleString()}</p>
+                                    <p><strong>Price per Sqft:</strong> LKR ${pkg.pricePerSqft.toLocaleString()}</p>
+                                </div>
+                                <button class="btn btn-primary btn-small" onclick="selectPackageForBooking(${pkg.packageId})">
+                                    <i class="fas fa-calculator"></i> Calculate Price
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            document.getElementById('packageDetailsTitle').innerHTML = `<i class="fas fa-building"></i> ${projectType.typeName}`;
+            document.getElementById('packageDetailsContent').innerHTML = content;
+            showModal('packageDetailsModal');
+        } catch (error) {
+            showAlert(`Failed to load project details: ${error.message}`, 'danger');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    function selectPackageForBooking(packageId) {
+        closeModal('packageDetailsModal');
+        showPanel('packageSelection', 'user');
+        setTimeout(() => {
+            const packageSelect = document.querySelector('#packageOptions input[value="' + packageId + '"]');
+            if (packageSelect) {
+                packageSelect.checked = true;
+                selectPackage(packageId);
+            }
+        }, 500);
+    }
+
+    async function loadProjectTypesForCalculator() {
+        try {
+            const types = await apiCall('/projects/types');
+            const select = document.getElementById('projectType');
+            select.innerHTML = '<option value="">-- Select Project Type --</option>';
+            types.forEach(type => {
+                const option = document.createElement('option');
+                option.value = type.projectTypeId;
+                option.textContent = `${type.typeName} (Base: LKR ${type.basePrice ? type.basePrice.toLocaleString() : 'N/A'})`;
+                select.appendChild(option);
+            });
+        } catch (error) {
+            showAlert(`Failed to load project types: ${error.message}`, 'danger');
+        }
+    }
+
+    async function loadPackagesForCalculator() {
+        const projectTypeId = document.getElementById('projectType').value;
+        const packageArea = document.getElementById('packageSelectionArea');
+        const packageOptions = document.getElementById('packageOptions');
+
+        if (!projectTypeId) {
+            packageArea.style.display = 'none';
+            return;
+        }
+
+        try {
+            const packages = await apiCall(`/projects/types/${projectTypeId}/packages`);
+
+            if (packages.length === 0) {
+                packageOptions.innerHTML = '<p style="color: rgba(255, 255, 255, 0.7); text-align: center; padding: 20px;">No packages available for this project type.</p>';
+                packageArea.style.display = 'block';
+                return;
+            }
+
+            let html = '';
+            packages.forEach(pkg => {
+                html += `
+                    <div class="package-card" onclick="selectPackage(${pkg.packageId})">
+                        <input type="radio" name="packageId" value="${pkg.packageId}" id="package_${pkg.packageId}" style="margin-right: 10px;">
+                        <label for="package_${pkg.packageId}" style="cursor: pointer; flex: 1; color: var(--text-light);">
+                            <h5 style="color: var(--text-light);"><i class="fas fa-box"></i> ${pkg.packageName}</h5>
+                            <p style="margin: 8px 0; color: rgba(255, 255, 255, 0.8);">${pkg.description || 'Premium construction package'}</p>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.9rem; color: rgba(255, 255, 255, 0.8);">
+                                <span><i class="fas fa-ruler"></i> ${pkg.minLandSize} - ${pkg.maxLandSize} sqft</span>
+                                <span><i class="fas fa-calendar"></i> ${pkg.timelineDays} days</span>
+                                <span><i class="fas fa-dollar-sign"></i> Base: LKR ${pkg.basePrice.toLocaleString()}</span>
+                                <span><i class="fas fa-calculator"></i> Per sqft: LKR ${pkg.pricePerSqft.toLocaleString()}</span>
+                            </div>
+                        </label>
+                    </div>
+                `;
+            });
+
+            packageOptions.innerHTML = html;
+            packageArea.style.display = 'block';
+            window.packagesData = packages;
+        } catch (error) {
+            showAlert(`Failed to load packages: ${error.message}`, 'danger');
+        }
+    }
+
+    function selectPackage(packageId) {
+        document.querySelectorAll('.package-card').forEach(card => card.classList.remove('selected'));
+        const selectedCard = document.querySelector(`.package-card input[value="${packageId}"]`).closest('.package-card');
+        selectedCard.classList.add('selected');
+        document.querySelector(`input[value="${packageId}"]`).checked = true;
+
+        if (window.packagesData) {
+            selectedPackageData = window.packagesData.find(pkg => pkg.packageId == packageId);
+            updateLandSizeHelper();
+            updatePrice();
+        }
+    }
+
+    function updateLandSizeHelper() {
+        const helper = document.getElementById('landSizeHelper');
+        if (selectedPackageData) {
+            helper.innerHTML = `<i class="fas fa-info-circle"></i> Land size must be between ${selectedPackageData.minLandSize} and ${selectedPackageData.maxLandSize} square feet for this package.`;
+        } else {
+            helper.innerHTML = '';
+        }
+    }
+
+    function updatePrice() {
+        const landSizeInput = document.getElementById('landSize');
+        const priceDisplay = document.getElementById('calculatedPrice');
+        const priceBreakdown = document.getElementById('priceBreakdown');
+
+        if (!selectedPackageData || !landSizeInput.value) {
+            priceDisplay.textContent = 'LKR 0.00';
+            priceBreakdown.innerHTML = '';
+            return;
+        }
+
+        const landSize = parseFloat(landSizeInput.value);
+
+        if (landSize < selectedPackageData.minLandSize || landSize > selectedPackageData.maxLandSize) {
+            priceDisplay.innerHTML = `<span style="color: var(--danger-red);">Invalid land size for selected package</span>`;
+            priceBreakdown.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Land size must be between ${selectedPackageData.minLandSize} and ${selectedPackageData.maxLandSize} sqft`;
+            return;
+        }
+
+        const basePrice = parseFloat(selectedPackageData.basePrice);
+        const pricePerSqft = parseFloat(selectedPackageData.pricePerSqft);
+        const variablePrice = landSize * pricePerSqft;
+        const totalPrice = basePrice + variablePrice;
+
+        priceDisplay.textContent = `LKR ${totalPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        priceBreakdown.innerHTML = `
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; font-size: 0.85rem;">
+                <span><i class="fas fa-home"></i> Base Price: LKR ${basePrice.toLocaleString()}</span>
+                <span><i class="fas fa-calculator"></i> Variable Cost: LKR ${variablePrice.toLocaleString()}</span>
+                <span><i class="fas fa-clock"></i> Timeline: ${selectedPackageData.timelineDays} days</span>
+            </div>
+        `;
+    }
+
+    function handleUserSelection(event) {
+        event.preventDefault();
+        showLoading(true);
+
+        const form = document.getElementById('userSelectionForm');
+        const formData = new FormData(form);
+
+        if (!formData.get('packageId')) {
+            showAlert('Please select a package first.', 'warning');
+            showLoading(false);
+            return;
+        }
+
+        const data = {
+            projectTypeId: parseInt(formData.get('projectTypeId')),
+            packageId: parseInt(formData.get('packageId')),
+            landSize: parseFloat(formData.get('landSize')),
+            userNotice: formData.get('userNotice') || ''
+        };
+
+        apiCall('/user/selections', 'POST', data)
+            .then(() => {
+                showAlert('Selection submitted successfully! An admin will review it shortly.', 'success');
+                form.reset();
+                document.getElementById('calculatedPrice').textContent = 'LKR 0.00';
+                document.getElementById('priceBreakdown').innerHTML = '';
+                document.getElementById('packageSelectionArea').style.display = 'none';
+                selectedPackageData = null;
+            })
+            .catch(error => {
+                showAlert(`Failed to submit selection: ${error.message}`, 'danger');
+            })
+            .finally(() => {
+                showLoading(false);
+            });
+    }
+
+    async function loadUserSelections() {
+        showLoading(true);
+        try {
+            let selections = [];
+            try {
+                selections = await apiCall('/user/selections');
+            } catch (error) {
+                selections = [];
+            }
+
+            let html = '';
+            if (selections.length === 0) {
+                html = `
+                    <div class="text-center" style="padding: 40px;">
+                        <i class="fas fa-clipboard-list" style="font-size: 4rem; color: rgba(255, 107, 53, 0.3); margin-bottom: 20px;"></i>
+                        <h4 style="color: var(--text-light);">No Selections Yet</h4>
+                        <p style="color: rgba(255, 255, 255, 0.7);">You haven't made any project selections yet.</p>
+                        <button class="btn btn-primary" onclick="showPanel('packageSelection', 'user')">
+                            <i class="fas fa-plus"></i> Make Your First Selection
+                        </button>
+                    </div>
+                `;
+            } else {
+                html = `
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Selection ID</th>
+                                    <th>Project Type</th>
+                                    <th>Package</th>
+                                    <th>Land Size</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${selections.map(selection => `
+                                    <tr>
+                                        <td>#${selection.selectionId}</td>
+                                        <td><i class="fas fa-building"></i> ${selection.projectType?.typeName || 'N/A'}</td>
+                                        <td><i class="fas fa-box"></i> ${selection.selectedPackage?.packageName || 'N/A'}</td>
+                                        <td>${selection.landSize || 0} sqft</td>
+                                        <td>LKR ${selection.calculatedPrice ? selection.calculatedPrice.toLocaleString() : '0'}</td>
+                                        <td>
+                                            <span class="badge ${selection.adminVerified ? 'badge-success' : 'badge-warning'}">
+                                                ${selection.adminVerified ? 'Verified' : 'Pending Review'}
+                                            </span>
+                                        </td>
+                                        <td>${selection.createdAt ? new Date(selection.createdAt).toLocaleDateString() : 'N/A'}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            document.getElementById('userSelectionsContent').innerHTML = html;
+        } catch (error) {
+            document.getElementById('userSelectionsContent').innerHTML = `
+                <div class="text-center" style="padding: 40px;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--danger-red); margin-bottom: 20px;"></i>
+                    <h4 style="color: var(--text-light);">Unable to Load Selections</h4>
+                    <p style="color: rgba(255, 255, 255, 0.7);">There was an error loading your selections.</p>
+                    <button class="btn btn-primary" onclick="loadUserSelections()">
+                        <i class="fas fa-refresh"></i> Retry
+                    </button>
+                </div>
+            `;
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function loadUserReports() {
+        try {
+            let reports = [];
+            try {
+                reports = await apiCall('/user/reports');
+            } catch (error) {
+                reports = [];
+            }
+
+            const content = document.getElementById('userReportsContent');
+
+            if (reports.length === 0) {
+                content.innerHTML = `
+                    <div class="text-center" style="padding: 40px;">
+                        <i class="fas fa-file-alt" style="font-size: 4rem; color: rgba(255, 107, 53, 0.3); margin-bottom: 20px;"></i>
+                        <h4 style="color: var(--text-light);">No Reports Generated</h4>
+                        <p style="color: rgba(255, 255, 255, 0.7);">You haven't generated any reports yet.</p>
+                        <button class="btn btn-primary" onclick="generateUserReport()">
+                            <i class="fas fa-chart-bar"></i> Generate My First Report
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Report Name</th>
+                                <th>Type</th>
+                                <th>Date Generated</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${reports.map(report => `
+                                <tr>
+                                    <td><i class="fas fa-file-alt"></i> ${report.reportName || 'User Report'}</td>
+                                    <td>
+                                        <span class="badge badge-primary">${report.reportType || 'USER'}</span>
+                                    </td>
+                                    <td>${new Date(report.createdAt || Date.now()).toLocaleDateString()}</td>
+                                    <td>
+                                        <button class="btn btn-primary btn-small" onclick="viewReport(${report.reportId || report.id}, 'user')" style="margin-right: 5px;">
+                                            <i class="fas fa-eye"></i> View
+                                        </button>
+                                        <button class="btn btn-danger btn-small" onclick="deleteReport(${report.reportId || report.id}, 'user')">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            content.innerHTML = html;
+        } catch (error) {
+            document.getElementById('userReportsContent').innerHTML = `
+                <div class="text-center" style="padding: 40px;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--danger-red); margin-bottom: 20px;"></i>
+                    <h4 style="color: var(--text-light);">Reports Not Available</h4>
+                    <p style="color: rgba(255, 255, 255, 0.7);">Unable to load reports at this time.</p>
+                </div>
+            `;
+        }
+    }
+
+    async function generateUserReport() {
+        showLoading(true);
+        try {
+            const userProfile = await apiCall('/user/profile');
+
+            const reportTitle = `My Profile Report - ${userProfile.username}`;
+            let content = `
+                <div class="mb-20">
+                    <h4 style="color: var(--text-light);"><i class="fas fa-user"></i> User Profile Report</h4>
+                    <div style="background: rgba(45, 45, 45, 0.5); padding: 20px; border-radius: 12px; margin-top: 15px; border: 2px solid rgba(255, 107, 53, 0.2);">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <p style="color: var(--text-light);"><strong>Username:</strong> ${userProfile.username}</p>
+                            <p style="color: var(--text-light);"><strong>Email:</strong> ${userProfile.email}</p>
+                            <p style="color: var(--text-light);"><strong>Full Name:</strong> ${userProfile.fullName || 'Not provided'}</p>
+                            <p style="color: var(--text-light);"><strong>Phone:</strong> ${userProfile.phone || 'Not provided'}</p>
+                            <p style="color: var(--text-light);"><strong>Address:</strong> ${userProfile.address || 'Not provided'}</p>
+                            <p style="color: var(--text-light);"><strong>Role:</strong> ${userProfile.role}</p>
+                            <p style="color: var(--text-light);"><strong>Account Status:</strong> ${userProfile.isActive ? 'Active' : 'Inactive'}</p>
+                            <p style="color: var(--text-light);"><strong>Member Since:</strong> ${userProfile.createdAt ? new Date(userProfile.createdAt).toLocaleDateString() : 'Unknown'}</p>
+                            <p style="color: var(--text-light);"><strong>Report Generated:</strong> ${new Date().toLocaleString()}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-20">
+                    <h4 style="color: var(--text-light);"><i class="fas fa-info-circle"></i> Report Summary</h4>
+                    <p style="color: rgba(255, 255, 255, 0.8);">This report contains your current profile information and account status. For detailed selection reports, please contact the admin team.</p>
+                </div>
+            `;
+
+            document.getElementById('reportViewerTitle').innerHTML = `<i class="fas fa-user"></i> ${reportTitle}`;
+            document.getElementById('reportViewerContent').innerHTML = content;
+            showModal('reportViewerModal');
+
+        } catch (error) {
+            showAlert(`Failed to generate report: ${error.message}`, 'danger');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    // ************************************
+    // ADMIN PANEL FUNCTIONS
+    // ************************************
+    async function loadAdminDashboard() {
+        showLoading(true);
+        try {
+            const [users, projectTypes, pendingSelections] = await Promise.all([
+                apiCall('/admin/users').catch(() => []),
+                apiCall('/projects/types').catch(() => []),
+                apiCall('/admin/selections/pending').catch(() => [])
+            ]);
+
+            let packagesCount = 0;
+            try {
+                const allTypes = await apiCall('/projects/types');
+                for (const type of allTypes) {
+                    const pkgs = await apiCall(`/projects/types/${type.projectTypeId}/packages`);
+                    packagesCount += pkgs.length;
+                }
+            } catch (error) {
+                packagesCount = 0;
+            }
+
+            document.getElementById('dashboardStats').innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        <div class="stat-number">${users.length}</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-clipboard-list"></i></div>
+                        <div class="stat-number">${pendingSelections.length}</div>
+                        <div class="stat-label">Pending Selections</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-building"></i></div>
+                        <div class="stat-number">${projectTypes.length}</div>
+                        <div class="stat-label">Project Types</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-box"></i></div>
+                        <div class="stat-number">${packagesCount}</div>
+                        <div class="stat-label">Total Packages</div>
+                    </div>
+                </div>
+                <div style="margin-top: 30px;">
+                    <h4 style="color: var(--text-light);"><i class="fas fa-chart-line"></i> System Overview</h4>
+                    <div style="background: rgba(45, 45, 45, 0.5); padding: 20px; border-radius: 12px; margin-top: 15px; border: 2px solid rgba(255, 107, 53, 0.2);">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div>
+                                <h5 style="color: var(--text-light);"><i class="fas fa-info-circle"></i> System Status</h5>
+                                <p style="color: rgba(255, 255, 255, 0.8);">All systems operational</p>
+                                <p style="color: rgba(255, 255, 255, 0.8);"><strong>Last Updated:</strong> ${new Date().toLocaleString()}</p>
+                            </div>
+                            <div>
+                                <h5 style="color: var(--text-light);"><i class="fas fa-tasks"></i> Quick Actions</h5>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-primary btn-small" onclick="showPanel('adminSelections', 'admin')">
+                                        <i class="fas fa-clipboard-check"></i> Review Selections
+                                    </button>
+                                    <button class="btn btn-success btn-small" onclick="showPanel('adminPackages', 'admin')">
+                                        <i class="fas fa-plus"></i> Add Package
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } catch (error) {
+            document.getElementById('dashboardStats').innerHTML = `<p style="color: var(--danger-red);"><i class="fas fa-exclamation-triangle"></i> Failed to load dashboard: ${error.message}</p>`;
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function loadAdminSelections() {
+        showLoading(true);
+        try {
+            const selections = await apiCall('/admin/selections/pending');
+            let html = '';
+
+            if (selections.length === 0) {
+                html = `
+                    <div class="text-center" style="padding: 40px;">
+                        <i class="fas fa-clipboard-check" style="font-size: 4rem; color: rgba(255, 107, 53, 0.3); margin-bottom: 20px;"></i>
+                        <h4 style="color: var(--text-light);">No Pending Selections</h4>
+                        <p style="color: rgba(255, 255, 255, 0.7);">All user selections have been processed.</p>
+                    </div>
+                `;
+            } else {
+                html = `
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>User</th>
+                                    <th>Project Type</th>
+                                    <th>Package</th>
+                                    <th>Land Size</th>
+                                    <th>Price (LKR)</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${selections.map(selection => `
+                                    <tr>
+                                        <td>#${selection.selectionId}</td>
+                                        <td><i class="fas fa-user"></i> ${selection.user?.username || 'Unknown'}</td>
+                                        <td><i class="fas fa-building"></i> ${selection.projectType?.typeName || 'N/A'}</td>
+                                        <td><i class="fas fa-box"></i> ${selection.selectedPackage?.packageName || 'N/A'}</td>
+                                        <td>${selection.landSize || 0} sqft</td>
+                                        <td>LKR ${selection.calculatedPrice ? selection.calculatedPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '0.00'}</td>
+                                        <td>${selection.createdAt ? new Date(selection.createdAt).toLocaleDateString() : 'N/A'}</td>
+                                        <td>
+                                            <button class="btn btn-success btn-small" onclick="verifySelection(${selection.selectionId})">
+                                                <i class="fas fa-check-circle"></i> Verify
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            document.getElementById('adminSelectionsContent').innerHTML = html;
+        } catch (error) {
+            document.getElementById('adminSelectionsContent').innerHTML = `<p style="color: var(--danger-red);"><i class="fas fa-exclamation-triangle"></i> Failed to load selections: ${error.message}</p>`;
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function loadAllSelections() {
+        showAlert('Loading all selections...', 'info');
+    }
+
+    async function verifySelection(selectionId) {
+        if (!confirm('Are you sure you want to verify this selection?')) return;
+
+        showLoading(true);
+        try {
+            await apiCall(`/admin/selections/${selectionId}/verify`, 'POST');
+            showAlert('Selection verified successfully!', 'success');
+            loadAdminSelections();
+            loadAdminDashboard();
+        } catch (error) {
+            showAlert(`Failed to verify selection: ${error.message}`, 'danger');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function loadAdminUsers() {
+        showLoading(true);
+        try {
+            const users = await apiCall('/admin/users');
+            let html = `
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Full Name</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${users.map(user => `
+                                <tr>
+                                    <td>#${user.userId}</td>
+                                    <td><i class="fas fa-user"></i> ${user.username}</td>
+                                    <td><i class="fas fa-envelope"></i> ${user.email}</td>
+                                    <td>${user.fullName || 'Not provided'}</td>
+                                    <td>
+                                        <span class="badge ${user.role === 'ADMIN' ? 'badge-danger' : 'badge-primary'}">
+                                            ${user.role}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge ${user.isActive ? 'badge-success' : 'badge-secondary'}">
+                                            ${user.isActive ? 'Active' : 'Inactive'}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-primary btn-small" onclick="generateUserReportAdmin(${user.userId})">
+                                            <i class="fas fa-file-alt"></i> Report
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            document.getElementById('adminUsersContent').innerHTML = html;
+        } catch (error) {
+            document.getElementById('adminUsersContent').innerHTML = `<p style="color: var(--danger-red);"><i class="fas fa-exclamation-triangle"></i> Failed to load users: ${error.message}</p>`;
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function generateUserReportAdmin(userId) {
+        showLoading(true);
+        try {
+            const users = await apiCall('/admin/users');
+            const user = users.find(u => u.userId == userId);
+
+            if (!user) {
+                showAlert('User not found', 'danger');
+                return;
+            }
+
+            const reportTitle = `User Report - ${user.username}`;
+            let content = `
+                <div class="mb-20">
+                    <h4 style="color: var(--text-light);"><i class="fas fa-user"></i> User Information Report</h4>
+                    <div style="background: rgba(45, 45, 45, 0.5); padding: 20px; border-radius: 12px; margin-top: 15px; border: 2px solid rgba(255, 107, 53, 0.2);">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <p style="color: var(--text-light);"><strong>User ID:</strong> #${user.userId}</p>
+                            <p style="color: var(--text-light);"><strong>Username:</strong> ${user.username}</p>
+                            <p style="color: var(--text-light);"><strong>Email:</strong> ${user.email}</p>
+                            <p style="color: var(--text-light);"><strong>Full Name:</strong> ${user.fullName || 'Not provided'}</p>
+                            <p style="color: var(--text-light);"><strong>Phone:</strong> ${user.phone || 'Not provided'}</p>
+                            <p style="color: var(--text-light);"><strong>Role:</strong> <span class="badge ${user.role === 'ADMIN' ? 'badge-danger' : 'badge-primary'}">${user.role}</span></p>
+                            <p style="color: var(--text-light);"><strong>Account Status:</strong> <span class="badge ${user.isActive ? 'badge-success' : 'badge-secondary'}">${user.isActive ? 'Active' : 'Inactive'}</span></p>
+                            <p style="color: var(--text-light);"><strong>Report Generated:</strong> ${new Date().toLocaleString()}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('reportViewerTitle').innerHTML = `<i class="fas fa-user"></i> ${reportTitle}`;
+            document.getElementById('reportViewerContent').innerHTML = content;
+            showModal('reportViewerModal');
+
+        } catch (error) {
+            showAlert(`Failed to generate report: ${error.message}`, 'danger');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function loadAdminProjectTypes() {
+        showLoading(true);
+        try {
+            const projectTypes = await apiCall('/projects/types');
+            let html = '';
+
+            if (projectTypes.length === 0) {
+                html = `
+                    <div class="text-center" style="padding: 40px;">
+                        <i class="fas fa-building" style="font-size: 4rem; color: rgba(255, 107, 53, 0.3); margin-bottom: 20px;"></i>
+                        <h4 style="color: var(--text-light);">No Project Types</h4>
+                        <p style="color: rgba(255, 255, 255, 0.7);">Create your first project type.</p>
+                    </div>
+                `;
+            } else {
+                html = `
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Type Name</th>
+                                    <th>Description</th>
+                                    <th>Base Price</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${projectTypes.map(type => `
+                                    <tr>
+                                        <td>#${type.projectTypeId}</td>
+                                        <td><i class="fas fa-building"></i> ${type.typeName}</td>
+                                        <td>${type.description || 'No description'}</td>
+                                        <td>LKR ${type.basePrice ? type.basePrice.toLocaleString() : 'N/A'}</td>
+                                        <td>
+                                            <button class="btn btn-danger btn-small" onclick="deleteProjectType(${type.projectTypeId})">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            document.getElementById('adminProjectTypesContent').innerHTML = html;
+        } catch (error) {
+            document.getElementById('adminProjectTypesContent').innerHTML = `<p style="color: var(--danger-red);"><i class="fas fa-exclamation-triangle"></i> Failed to load project types: ${error.message}</p>`;
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    function handleProjectTypeCreation(event) {
+        event.preventDefault();
+        showLoading(true);
+
+        const form = document.getElementById('createProjectTypeForm');
+        const formData = new FormData(form);
+
+        const projectTypeData = {
+            typeName: formData.get('typeName'),
+            description: formData.get('description'),
+            basePrice: parseFloat(formData.get('basePrice'))
+        };
+
+        apiCall('/admin/project-types', 'POST', projectTypeData)
+            .then(() => {
+                showAlert('Project type created successfully!', 'success');
+                closeModal('createProjectTypeModal');
+                loadAdminProjectTypes();
+                loadAdminDashboard();
+                form.reset();
+            })
+            .catch(error => {
+                showAlert(`Failed to create project type: ${error.message}`, 'danger');
+            })
+            .finally(() => {
+                showLoading(false);
+            });
+    }
+
+    async function deleteProjectType(projectTypeId) {
+        if (!confirm('Are you sure you want to delete this project type?')) return;
+
+        showLoading(true);
+        try {
+            await apiCall(`/admin/project-types/${projectTypeId}`, 'DELETE');
+            showAlert('Project type deleted successfully!', 'success');
+            loadAdminProjectTypes();
+            loadAdminDashboard();
+        } catch (error) {
+            showAlert(`Failed to delete: ${error.message}`, 'danger');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function loadAdminPackages() {
+        showLoading(true);
+        try {
+            const projectTypes = await apiCall('/projects/types');
+            let allPackages = [];
+
+            for (const projectType of projectTypes) {
+                try {
+                    const packages = await apiCall(`/projects/types/${projectType.projectTypeId}/packages`);
+                    allPackages = allPackages.concat(packages.map(pkg => ({
+                        ...pkg,
+                        projectTypeName: projectType.typeName
+                    })));
+                } catch (error) {
+                    console.log(`Failed to load packages for ${projectType.typeName}`);
+                }
+            }
+
+            let html = '';
+
+            if (allPackages.length === 0) {
+                html = `
+                    <div class="text-center" style="padding: 40px;">
+                        <i class="fas fa-box-open" style="font-size: 4rem; color: rgba(255, 107, 53, 0.3); margin-bottom: 20px;"></i>
+                        <h4 style="color: var(--text-light);">No Packages Available</h4>
+                        <p style="color: rgba(255, 255, 255, 0.7);">Create your first package.</p>
+                    </div>
+                `;
+            } else {
+                html = `
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Package Name</th>
+                                    <th>Project Type</th>
+                                    <th>Land Size Range</th>
+                                    <th>Base Price</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${allPackages.map(pkg => `
+                                    <tr>
+                                        <td>#${pkg.packageId}</td>
+                                        <td><i class="fas fa-box"></i> ${pkg.packageName}</td>
+                                        <td><i class="fas fa-building"></i> ${pkg.projectTypeName || 'N/A'}</td>
+                                        <td>${pkg.minLandSize} - ${pkg.maxLandSize} sqft</td>
+                                        <td>LKR ${pkg.basePrice.toLocaleString()}</td>
+                                        <td>
+                                            <button class="btn btn-danger btn-small" onclick="deletePackage(${pkg.packageId})">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            document.getElementById('adminPackagesContent').innerHTML = html;
+        } catch (error) {
+            document.getElementById('adminPackagesContent').innerHTML = `<p style="color: var(--danger-red);"><i class="fas fa-exclamation-triangle"></i> Failed to load packages: ${error.message}</p>`;
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function loadProjectTypesForPackageModal() {
+        try {
+            const types = await apiCall('/projects/types');
+            const select = document.getElementById('packageProjectTypeId');
+            select.innerHTML = '<option value="">-- Select Project Type --</option>';
+            types.forEach(type => {
+                const option = document.createElement('option');
+                option.value = type.projectTypeId;
+                option.textContent = type.typeName;
+                select.appendChild(option);
+            });
+        } catch (error) {
+            showAlert(`Failed to load project types: ${error.message}`, 'danger');
+        }
+    }
+
+    function handlePackageCreation(event) {
+        event.preventDefault();
+        showLoading(true);
+
+        const form = document.getElementById('createPackageForm');
+
+        const packageData = {
+            projectTypeId: parseInt(form.packageProjectTypeId.value),
+            packageName: form.packageName.value,
+            description: form.description.value,
+            minLandSize: parseFloat(form.minLandSize.value),
+            maxLandSize: parseFloat(form.maxLandSize.value),
+            timelineDays: parseInt(form.timelineDays.value),
+            basePrice: parseFloat(form.basePrice.value),
+            pricePerSqft: parseFloat(form.pricePerSqft.value)
+        };
+
+        if (packageData.minLandSize >= packageData.maxLandSize) {
+            showAlert('Max land size must be greater than min.', 'warning');
+            showLoading(false);
+            return;
+        }
+
+        apiCall('/admin/packages', 'POST', packageData)
+            .then(() => {
+                showAlert('Package created successfully!', 'success');
+                closeModal('createPackageModal');
+                loadAdminPackages();
+                loadAdminDashboard();
+                form.reset();
+            })
+            .catch(error => {
+                showAlert(`Failed to create package: ${error.message}`, 'danger');
+            })
+            .finally(() => {
+                showLoading(false);
+            });
+    }
+
+    async function deletePackage(packageId) {
+        if (!confirm('Delete this package?')) return;
+
+        showLoading(true);
+        try {
+            await apiCall(`/admin/packages/${packageId}`, 'DELETE');
+            showAlert('Package deleted!', 'success');
+            loadAdminPackages();
+            loadAdminDashboard();
+        } catch (error) {
+            showAlert(`Failed: ${error.message}`, 'danger');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function loadAdminReports() {
+        showLoading(true);
+        try {
+            let reports = [];
+            try {
+                reports = await apiCall('/admin/reports');
+            } catch (error) {
+                reports = [];
+            }
+
+            let html = '';
+
+            if (reports.length === 0) {
+                html = `
+                    <div class="text-center" style="padding: 40px;">
+                        <i class="fas fa-chart-line" style="font-size: 4rem; color: rgba(255, 107, 53, 0.3); margin-bottom: 20px;"></i>
+                        <h4 style="color: var(--text-light);">No Reports Generated</h4>
+                        <p style="color: rgba(255, 255, 255, 0.7);">Generate your first report.</p>
+                    </div>
+                `;
+            } else {
+                html = `
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Report Name</th>
+                                    <th>Type</th>
+                                    <th>Target User</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${reports.map(report => `
+                                    <tr>
+                                        <td><i class="fas fa-file-alt"></i> ${report.reportName || 'Report'}</td>
+                                        <td><span class="badge badge-primary">${report.reportType || 'ADMIN'}</span></td>
+                                        <td>${report.user ? report.user.username : 'System'}</td>
+                                        <td>${new Date(report.createdAt || Date.now()).toLocaleDateString()}</td>
+                                        <td>
+                                            <button class="btn btn-primary btn-small" onclick="viewReport(${report.reportId || report.id}, 'admin')" style="margin-right: 5px;">
+                                                <i class="fas fa-eye"></i> View
+                                            </button>
+                                            <button class="btn btn-danger btn-small" onclick="deleteReport(${report.reportId || report.id}, 'admin')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            document.getElementById('adminReportsContent').innerHTML = html;
+        } catch (error) {
+            document.getElementById('adminReportsContent').innerHTML = `<p style="color: var(--danger-red);">Unable to load reports</p>`;
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function loadUsersForReportModal() {
+        try {
+            const users = await apiCall('/admin/users');
+            const select = document.getElementById('reportUserId');
+            select.innerHTML = '<option value="">-- Select User (optional) --</option>';
+            users.forEach(user => {
+                if (user.role !== 'ADMIN') {
+                    const option = document.createElement('option');
+                    option.value = user.userId;
+                    option.textContent = `${user.username} (${user.email})`;
+                    select.appendChild(option);
+                }
+            });
+        } catch (error) {
+            showAlert(`Failed to load users: ${error.message}`, 'danger');
+        }
+    }
+
+    function handleCreateReport(event) {
+        event.preventDefault();
+        showLoading(true);
+
+        const form = document.getElementById('createReportForm');
+        const formData = new FormData(form);
+
+        const selectedFields = Array.from(document.querySelectorAll('input[name="reportField"]:checked'))
+            .map(checkbox => checkbox.value);
+
+        if (selectedFields.length === 0) {
+            showAlert('Please select at least one field.', 'warning');
+            showLoading(false);
+            return;
+        }
+
+        const reportData = {
+            userId: formData.get('userId') ? parseInt(formData.get('userId')) : null,
+            reportName: formData.get('reportName'),
+            reportType: formData.get('reportType'),
+            fields: selectedFields
+        };
+
+        apiCall('/admin/reports/generate', 'POST', reportData)
+            .then((report) => {
+                showAlert('Report generated successfully!', 'success');
+                closeModal('createReportModal');
+                loadAdminReports();
+
+                if (report) {
+                    setTimeout(() => {
+                        showReportInModal(report, selectedFields);
+                    }, 500);
+                }
+            })
+            .catch(error => {
+                generateClientSideReport(reportData);
+            })
+            .finally(() => {
+                showLoading(false);
+            });
+    }
+
+    async function generateClientSideReport(reportData) {
+        try {
+            showLoading(true);
+
+            let userData = null;
+            let userSelections = [];
+
+            if (reportData.userId) {
+                const allUsers = await apiCall('/admin/users');
+                userData = allUsers.find(u => u.userId == reportData.userId);
+
+                try {
+                    const selections = await apiCall(`/admin/users/${reportData.userId}/selections`);
+                    userSelections = selections;
+                } catch (error) {
+                    userSelections = [];
+                }
+            }
+
+            showReportInModal({
+                reportName: reportData.reportName,
+                reportType: reportData.reportType,
+                user: userData,
+                createdAt: new Date().toISOString()
+            }, reportData.fields, userSelections);
+
+            closeModal('createReportModal');
+            showAlert('Report generated successfully!', 'success');
+
+        } catch (error) {
+            showAlert('Failed to generate report: ' + error.message, 'danger');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    function showReportInModal(report, selectedFields, selections = []) {
+        const reportTitle = report.reportName || 'Custom Report';
+
+        let content = `
+            <div class="mb-20">
+                <h4 style="color: var(--text-light);"><i class="fas fa-info-circle"></i> Report Information</h4>
+                <div style="background: rgba(45, 45, 45, 0.5); padding: 20px; border-radius: 12px; margin-top: 15px; border: 2px solid rgba(255, 107, 53, 0.2);">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <p style="color: var(--text-light);"><strong>Report Name:</strong> ${reportTitle}</p>
+                        <p style="color: var(--text-light);"><strong>Type:</strong> <span class="badge badge-primary">${report.reportType}</span></p>
+                        <p style="color: var(--text-light);"><strong>Target User:</strong> ${report.user ? report.user.username : 'System Report'}</p>
+                        <p style="color: var(--text-light);"><strong>Generated On:</strong> ${new Date(report.createdAt).toLocaleString()}</p>
+                        <p style="color: var(--text-light);"><strong>Selected Fields:</strong> ${selectedFields.join(', ')}</p>
+                    </div>
+                </div>
+            </div>
+            <h4 style="color: var(--text-light);"><i class="fas fa-database"></i> Report Data</h4>
+        `;
+
+        if (report.reportType === 'USER_SELECTIONS' && selections.length > 0) {
+            content += `
+                <table class="report-table">
+                    <thead>
+                        <tr>
+            `;
+
+            if (selectedFields.includes('projectType')) content += '<th>Project Type</th>';
+            if (selectedFields.includes('packageName')) content += '<th>Package Name</th>';
+            if (selectedFields.includes('landSize')) content += '<th>Land Size (sqft)</th>';
+            if (selectedFields.includes('calculatedPrice')) content += '<th>Price (LKR)</th>';
+            if (selectedFields.includes('status')) content += '<th>Status</th>';
+            if (selectedFields.includes('adminVerified')) content += '<th>Verified</th>';
+            if (selectedFields.includes('createdAt')) content += '<th>Date</th>';
+
+            content += '</tr></thead><tbody>';
+
+            selections.forEach(sel => {
+                content += '<tr>';
+                if (selectedFields.includes('projectType')) {
+                    content += `<td>${sel.projectType ? sel.projectType.typeName : 'N/A'}</td>`;
+                }
+                if (selectedFields.includes('packageName')) {
+                    content += `<td>${sel.selectedPackage ? sel.selectedPackage.packageName : 'N/A'}</td>`;
+                }
+                if (selectedFields.includes('landSize')) {
+                    content += `<td>${sel.landSize || 0}</td>`;
+                }
+                if (selectedFields.includes('calculatedPrice')) {
+                    content += `<td>LKR ${sel.calculatedPrice ? sel.calculatedPrice.toLocaleString() : '0'}</td>`;
+                }
+                if (selectedFields.includes('status')) {
+                    content += `<td><span class="badge ${sel.status === 'VERIFIED' ? 'badge-success' : 'badge-warning'}">${sel.status || 'Pending'}</span></td>`;
+                }
+                if (selectedFields.includes('adminVerified')) {
+                    content += `<td><span class="badge ${sel.adminVerified ? 'badge-success' : 'badge-warning'}">${sel.adminVerified ? 'Yes' : 'No'}</span></td>`;
+                }
+                if (selectedFields.includes('createdAt')) {
+                    content += `<td>${sel.createdAt ? new Date(sel.createdAt).toLocaleDateString() : 'N/A'}</td>`;
+                }
+                content += '</tr>';
+            });
+
+            content += '</tbody></table>';
+        } else if (report.user) {
+            content += `
+                <div style="background: rgba(45, 45, 45, 0.5); padding: 20px; border-radius: 12px; border: 2px solid rgba(255, 107, 53, 0.2);">
+                    <h5 style="color: var(--text-light);">User Profile Information</h5>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                        <p style="color: rgba(255, 255, 255, 0.8);"><strong>Username:</strong> ${report.user.username}</p>
+                        <p style="color: rgba(255, 255, 255, 0.8);"><strong>Email:</strong> ${report.user.email}</p>
+                        <p style="color: rgba(255, 255, 255, 0.8);"><strong>Full Name:</strong> ${report.user.fullName || 'Not provided'}</p>
+                        <p style="color: rgba(255, 255, 255, 0.8);"><strong>Role:</strong> ${report.user.role}</p>
+                    </div>
+                </div>
+            `;
+        } else {
+            content += '<p style="color: rgba(255, 255, 255, 0.7); text-align: center; padding: 40px;">No data available.</p>';
+        }
+
+        document.getElementById('reportViewerTitle').innerHTML = `<i class="fas fa-chart-line"></i> ${reportTitle}`;
+        document.getElementById('reportViewerContent').innerHTML = content;
+        showModal('reportViewerModal');
+    }
+
+    async function viewReport(reportId, role) {
+        showLoading(true);
+        try {
+            const endpoint = role === 'admin' ? `/admin/reports/${reportId}` : `/user/reports/${reportId}`;
+            const report = await apiCall(endpoint);
+
+            try {
+                const reportData = JSON.parse(report.reportData);
+                const fields = report.selectedFields ? report.selectedFields.split(',') : [];
+
+                if (reportData.selections && Array.isArray(reportData.selections)) {
+                    showReportInModal(report, fields, reportData.selections);
+                } else {
+                    showReportInModal(report, fields, []);
+                }
+            } catch (e) {
+                showAlert('Report loaded but data format is invalid', 'warning');
+            }
+        } catch (error) {
+            showAlert(`Failed to load report: ${error.message}`, 'danger');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function deleteReport(reportId, role) {
+        if (!confirm('Delete this report?')) return;
+
+        showLoading(true);
+        try {
+            const endpoint = role === 'admin' ? `/admin/reports/${reportId}` : `/user/reports/${reportId}`;
+            await apiCall(endpoint, 'DELETE');
+            showAlert('Report deleted!', 'success');
+
+            if (role === 'admin') {
+                loadAdminReports();
+            } else {
+                loadUserReports();
+            }
+        } catch (error) {
+            showAlert(`Failed: ${error.message}`, 'danger');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    function downloadReport() {
+        const reportTitle = document.getElementById('reportViewerTitle').textContent;
+        const reportContent = document.getElementById('reportViewerContent').innerHTML;
+
+        const htmlContent = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>${reportTitle}</title>
+                <style>
+                    body {
+                        font-family: Arial, sans-serif;
+                        padding: 20px;
+                        line-height: 1.6;
+                        color: #333;
+                        background: #f5f5f5;
+                    }
+                    h1, h2, h3, h4 {
+                        color: #ff6b35;
+                        border-bottom: 2px solid #ff6b35;
+                        padding-bottom: 10px;
+                    }
+                    table {
+                        border-collapse: collapse;
+                        width: 100%;
+                        margin: 20px 0;
+                        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                        background: white;
+                    }
+                    th, td {
+                        border: 1px solid #ddd;
+                        padding: 12px;
+                        text-align: left;
+                    }
+                    th {
+                        background: linear-gradient(135deg, #ff6b35, #ffa500);
+                        color: white;
+                        font-weight: bold;
+                        text-transform: uppercase;
+                    }
+                    tr:nth-child(even) {
+                        background-color: #f8f9fa;
+                    }
+                    tr:hover {
+                        background-color: #ffe8dc;
+                    }
+                    .badge {
+                        padding: 4px 8px;
+                        border-radius: 4px;
+                        font-size: 0.75rem;
+                        font-weight: bold;
+                    }
+                    .badge-success { background: #28a745; color: white; }
+                    .badge-warning { background: #ffc107; color: #212529; }
+                    .badge-primary { background: #ff6b35; color: white; }
+                    .info-section {
+                        background: white;
+                        padding: 20px;
+                        border-radius: 8px;
+                        margin: 20px 0;
+                        border-left: 4px solid #ff6b35;
+                        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                    }
+                    .header-info {
+                        text-align: center;
+                        margin-bottom: 30px;
+                        padding: 30px;
+                        background: linear-gradient(135deg, #ff6b35, #ffa500);
+                        color: white;
+                        border-radius: 8px;
+                    }
+                    .footer {
+                        margin-top: 40px;
+                        text-align: center;
+                        color: #666;
+                        border-top: 2px solid #ddd;
+                        padding-top: 20px;
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="header-info">
+                    <h1>${reportTitle}</h1>
+                    <p><strong>Generated on:</strong> ${new Date().toLocaleString()}</p>
+                    <p><strong>Construction Management System</strong></p>
+                </div>
+                ${reportContent}
+                <div class="footer">
+                    <p>Construction Management System - Professional Project Management</p>
+                    <p><em>Report downloaded on ${new Date().toLocaleString()}</em></p>
+                </div>
+            </body>
+            </html>
+        `;
+
+        const blob = new Blob([htmlContent], { type: 'text/html' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${reportTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_${new Date().toISOString().split('T')[0]}.html`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+
+        showAlert('Report downloaded successfully!', 'success');
+    }
+
+    // ************************************
+    // INITIALIZATION
+    // ************************************
+    window.onload = function() {
+        checkAuthAndLoad();
+
+        window.addEventListener('click', function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        });
+
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter' && event.target.tagName === 'INPUT' && event.target.type !== 'textarea') {
+                const form = event.target.closest('form');
+                if (form) {
+                    event.preventDefault();
+                    form.requestSubmit();
+                }
+            }
+        });
+
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('btn') && !event.target.disabled) {
+                event.target.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    if (event.target) {
+                        event.target.style.transform = '';
+                    }
+                }, 150);
+            }
+        });
+    };
+
+    console.log('Construction Management System Enhanced - Loaded Successfully!');
+</script>
+</body>
+</html>
